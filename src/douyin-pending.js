@@ -41,6 +41,28 @@ export function matchDownloadRequest(text) {
   return DOWNLOAD_PATTERNS.some((re) => re.test(s));
 }
 
+/** 明确的「要图片」说法（图文帖）；同样保守，别把「这图好看」当请求。 */
+const IMAGE_REQUEST_PATTERNS = [
+  /(?:图片|图|照片|原图|配图).{0,6}(?:发|给|传|来|摆|甩|扔)(?:.{0,2}我|来|出来|一下)/,
+  /(?:发|给|传|来|甩|扔|整|要|拿).{0,6}(?:个|一下|点|一张|几张|下)?(?:图片|图|照片|原图|配图)/,
+  /(?:要|看|看看|瞧瞧|瞅瞅).{0,4}(?:图片|图|照片|原图|配图)/,
+  /(?:把|将).{0,10}(?:图片|图|照片|原图|配图).{0,6}(?:发|给|来|传|拿|甩|扔)/
+];
+
+/** 只是问信息、不该触发的（排除用）。 */
+const IMAGE_NEGATIVE_PATTERNS = [
+  /别(发|给|要|来|整).{0,2}(图|照片)/,
+  /不要.{0,2}(图|照片)/,
+  /不用.{0,2}(图|照片)/
+];
+
+export function matchImageRequest(text) {
+  const s = String(text ?? '').trim();
+  if (!s || s.length > 60) return false;
+  if (IMAGE_NEGATIVE_PATTERNS.some((re) => re.test(s))) return false;
+  return IMAGE_REQUEST_PATTERNS.some((re) => re.test(s));
+}
+
 /**
  * 每个会话记住最近一条抖音链接（默认 30 分钟有效）。
  * @param {number} ttlMs
@@ -55,6 +77,8 @@ export function createDouyinPendingStore(ttlMs = 30 * 60 * 1000) {
         url,
         id: String(info?.id ?? ''),
         title: String(info?.title ?? '').slice(0, 40),
+        images: Array.isArray(info?.images) ? info.images.slice(0, 30) : [],
+        isNote: info?.isNote === true,
         at: Date.now()
       });
     },
@@ -86,6 +110,21 @@ export function buildDownloadHint(pending) {
     '后台已经在下载并发到群里了（只下前 180 秒），你不用自己调接口；只回一句自然的、别承诺"马上到"。'
   ];
   return lines.filter(Boolean).join('\n');
+}
+
+/**
+ * 群友要图文图片时，拼给模型看的一行：告诉它后台会发，不要自己贴签名长链接。
+ * @param {{url?:string,images?:string[],title?:string}} pending
+ */
+export function buildImageHint(pending) {
+  const url = String(pending?.url ?? '').trim();
+  if (!url) return '';
+  const count = Array.isArray(pending?.images) ? pending.images.length : 0;
+  const lines = [
+    '【群友要图片】上一条抖音链接是图文帖，共 ' + count + ' 张图：' + url,
+    '后台正在把原图发到群里，你不用自己贴长链接；回一句自然的话就行。'
+  ];
+  return lines.join('\n');
 }
 
 /** 贴新链接时提醒模型：默认别下。 */

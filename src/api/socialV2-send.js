@@ -13,6 +13,7 @@
 
 import os from 'node:os';
 import { CONV_KEY_RE, convId } from '../conv-key.js';
+import { fitsMessageLimit, findUrlSplitWarning } from '../message-length.js';
 import { spawn } from 'node:child_process';
 
 export function createSocialV2SendHandler(deps) {
@@ -726,8 +727,8 @@ export function createSocialV2SendHandler(deps) {
         return true;
       }
       for (const msg of messages) {
-        if (msg.length > maxChars) {
-          sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字` }, 400);
+        if (!fitsMessageLimit(msg, maxChars)) {
+          sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字（URL 不计）` }, 400);
           return true;
         }
         if (SENSITIVE_RE.test(msg)) {
@@ -761,7 +762,7 @@ export function createSocialV2SendHandler(deps) {
         if (sentMessages.length > 0) scheduleReplyCheckV2(key);
         const burstHint = messages.length >= 3 ? '你已经连发了多条，确认是必要的吗？真人很少一口气补完。' : undefined;
         const spaceWarn = findCjkSpaceWarning(messages);
-        const splitWarn = findSplitBoundaryWarning(messages);
+        const splitWarn = findSplitBoundaryWarning(messages) || findUrlSplitWarning(messages);
         sendJson({
           ok: true, key, sent: sentMessages.length, failed: messages.length - sentMessages.length,
           ...(burstHint ? { hint: burstHint } : {}),
@@ -861,8 +862,8 @@ export function createSocialV2SendHandler(deps) {
         return true;
       }
       for (const msg of messages) {
-        if (msg.length > maxChars) {
-          sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字` }, 400);
+        if (!fitsMessageLimit(msg, maxChars)) {
+          sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字（URL 不计）` }, 400);
           return true;
         }
         if (SENSITIVE_RE.test(msg)) {
@@ -914,7 +915,7 @@ export function createSocialV2SendHandler(deps) {
         if (sentMessages.length > 0) scheduleReplyCheckV2(key);
         const burstHint = messages.length >= 3 ? '你已经连发了多条，确认是必要的吗？真人很少一口气补完。' : undefined;
         const spaceWarn = findCjkSpaceWarning(messages);
-        const splitWarn = findSplitBoundaryWarning(messages);
+        const splitWarn = findSplitBoundaryWarning(messages) || findUrlSplitWarning(messages);
         sendJson({
           ok: true, key, sent: sentMessages.length, failed: messages.length - sentMessages.length,
           delays, quoted: quotedInfo,

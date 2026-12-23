@@ -5,7 +5,7 @@
 // 所以测试重点不是"能匹配多少说法"，而是**不能把闲聊误判成要视频**。
 
 import assert from 'node:assert/strict';
-import { matchDownloadRequest, createDouyinPendingStore, buildDownloadHint } from '../src/douyin-pending.js';
+import { matchDownloadRequest, matchImageRequest, createDouyinPendingStore, buildDownloadHint, buildImageHint } from '../src/douyin-pending.js';
 
 let n = 0;
 const check = (name, fn) => { fn(); n += 1; console.log('  ✓', name); };
@@ -31,6 +31,30 @@ check('否定句不触发', () => {
 check('太长的不当要求（阈值 60 字）', () => {
   const long = '发视频'.repeat(30);
   assert.equal(matchDownloadRequest(long), false);
+});
+
+check('明说要图文图片的几种说法', () => {
+  for (const t of ['把链接的抖音图片给我', '把上面那两张图发我', '图片给我', '发图', '原图发来', '看看图']) {
+    assert.equal(matchImageRequest(t), true, t);
+  }
+});
+
+check('图片请求不误判闲聊/否定', () => {
+  for (const t of ['这图好看', '今天吃啥', '在吗', '', '别发图', '不要图片', '这个视频不错']) {
+    assert.equal(matchImageRequest(t), false, t);
+  }
+});
+
+check('pending 记住图文图片列表', () => {
+  const s = createDouyinPendingStore(50);
+  s.remember('group:1', { url: 'https://v.douyin.com/x/', id: '770', images: ['a', 'b'], isNote: true });
+  const got = s.take('group:1');
+  assert.deepEqual(got.images, ['a', 'b']);
+  assert.equal(got.isNote, true);
+  const hint = buildImageHint(got);
+  assert.ok(hint.includes('群友要图片'));
+  assert.ok(hint.includes('2 张图'));
+  assert.equal(buildImageHint({}), '');
 });
 
 check('pending 存取 + 过期', () => {

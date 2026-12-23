@@ -52,6 +52,53 @@ await check('parseSharePage：抠出作者/标题/文案/时长/封面', () => {
   assert.equal(p.durationMs, 15000);
   assert.match(p.coverUrl, /douyinpic\.com/);
   assert.equal(p.urls.length, 1);
+  assert.equal(p.isNote, false);
+  assert.deepEqual(p.images, []);
+});
+
+// 真实图文页的主帖结构：aweme_type=2，图片在 images[].url_list，title 为空。
+const NOTE_HTML = `
+<script>window._ROUTER_DATA = {
+ "loaderData": {"note_(id)/page": {"videoInfoRes": {"item_list": [{
+   "aweme_id": "7717993942196689401",
+   "desc": "不满足对方就无法出去的房间。#卡拉彼丘 #二创",
+   "create_time": 1796985497,
+   "author": {"nickname": "柔情吐司", "unique_id": "58212723930"},
+   "video": {"duration": 21, "cover": {"url_list": ["https:\\u002F\\u002Fp1.douyinpic.com\\u002Fcover.webp"]}},
+   "aweme_type": 2,
+   "images": [
+     {"uri": "a", "url_list": ["https:\\u002F\\u002Fp1.douyinpic.com\\u002Fa.webp", "https:\\u002F\\u002Fp2.douyinpic.com\\u002Fa.webp"]},
+     {"uri": "b", "url_list": ["https:\\u002F\\u002Fp1.douyinpic.com\\u002Fb.webp"]}
+   ]
+ }]}}}};</script>`;
+
+await check('parseSharePage 图文：images 列表 + isNote + awemeType', () => {
+  const p = parseSharePage(NOTE_HTML);
+  assert.equal(p.isNote, true);
+  assert.equal(p.awemeType, 2);
+  assert.deepEqual(p.images, ['https://p1.douyinpic.com/a.webp', 'https://p1.douyinpic.com/b.webp']);
+  assert.equal(p.author, '柔情吐司');
+  assert.match(p.desc, /不满足对方/);
+});
+
+await check('resolveDouyinMeta 图文：走 /share/note/ 并带 images', async () => {
+  const calls = [];
+  const fetchImpl = async (u) => {
+    calls.push(String(u));
+    return { ok: true, url: String(u), text: async () => NOTE_HTML };
+  };
+  m.resetDouyinMetaCooldown();
+  const r = await m.resolveDouyinMeta('https://www.douyin.com/note/7717993942196689401', {
+    cookiesFile, fetchImpl, now: 1500
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.isNote, true);
+  assert.equal(r.images.length, 2);
+  assert.match(calls[0], /share\/note/);
+  const text = m.formatDouyinMeta(r);
+  assert.match(text, /【抖音图文信息】/);
+  assert.match(text, /图片：2 张/);
+  assert.doesNotMatch(text, /视频 ID/);
 });
 
 await check('resolveDouyinMeta：成功路径（只请求分享页，不下视频）', async () => {

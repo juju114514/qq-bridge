@@ -348,10 +348,11 @@ node tools/doctor-tools.mjs --url https://v.douyin.com/xxxx/
 | 链接识别 | 短链 / `video/` / `note/` / `discover?modal_id` / `iesdouyin` 分享页 / 合集页 / 「复制打开抖音」文案里夹的链接，七种形态都能认 |
 | 自动附信息 | 作者（含作者号）、时长、赞/评/转/藏、视频 id，一次性附进对话，**不下载** |
 | 按需下载 | 群友说「发视频」才把上一条链接交给下载通道（30 分钟内有效），下载后以 `video` 段发到群里 |
+| 图文图片 | 图文帖（`aweme_type=2`）单独标出图片张数；群友说「把图片给我」时把原图以 `image` 段发到群里（多图分批） |
 | 防重复 | 同一条视频 10 分钟内只解析一次；同一个 SnowLuma 不会被重复拉起（单飞 + 已有进程就等 + 5 分钟冷却） |
 | 登录 | 控制台「抖音登录」：独立浏览器出二维码 → 扫码 → 同步 cookies，验证码用截图点击过 |
 
-开关在 `config.json`：`socialV2.media.video.links.{autoMeta,sendVideo,maxSeconds,ytdlpPath,cookiesPath}`。
+开关在 `config.json`：`socialV2.media.video.links.{autoMeta,sendVideo,sendImages,maxSeconds,ytdlpPath,cookiesPath}`。
 
 ## 仓库里有两套栈
 

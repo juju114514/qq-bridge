@@ -37,6 +37,8 @@ import * as douyinResolve from '../src/douyin-resolve.js';
 import * as douyinLink from '../src/douyin-link.js';
 import * as douyinPending from '../src/douyin-pending.js';
 import * as videoSend from '../src/video-send.js';
+import * as douyinNoteImages from '../src/douyin-note-images.js';
+import * as messageLength from '../src/message-length.js';
 import * as roleDraft from '../src/role-draft.js';
 import * as personaPolicy from '../src/persona-policy.js';
 import * as pixivCommand from '../src/pixiv-command.js';
@@ -274,7 +276,7 @@ let source = fs.readFileSync(path.join(root, 'src/bridge.js'), 'utf8');
     discoverDshLaunchToken: () => '', unwrap, createTurnCollector,
     ...markdown, ...sensitive, ...wait, ...safeFetch, ...forward, ...slang, ...sticker,
     ...modelPrices, ...tokenLedger, ...voiceLib, ...stateAcl, ...presetPrompt, ...bootReportMod, ...healthStateMod, ...stickerPending, ...privateAccess,
-  ...douyinResolve, ...douyinLink, ...douyinPending, ...videoSend, ...roleDraft, ...personaPolicy, ...pixivCommand, ...pixivWeb, ...quietHours, createConsoleDshHandlers, createSocialV2VideoHandlers, createIncomingCommands,  ...stickerCurator, ...configModule, ...officialTransport, ...convKey, ...stateSchema,
+  ...douyinResolve, ...douyinLink, ...douyinPending, ...videoSend, ...douyinNoteImages, ...messageLength, ...roleDraft, ...personaPolicy, ...pixivCommand, ...pixivWeb, ...quietHours, createConsoleDshHandlers, createSocialV2VideoHandlers, createIncomingCommands,  ...stickerCurator, ...configModule, ...officialTransport, ...convKey, ...stateSchema,
   createIncomingStatusCommands, buildSelfCheckReport, createGroupMembersHandler, createSlangSubmitHandler, createLearnerFrameHandler, createMuxToolTracker, createDecisionTrace, createPeopleNoteHandler, createSessionResetter, createIncomingGuards,
     decideNoAction, finalizeTurn, decideReplyAction, decideWakeReminder,
     createRuntime,

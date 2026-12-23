@@ -21,6 +21,8 @@ const LINK_PATTERNS = [
   /https?:\/\/(?:www\.)?douyin\.com\/discover\?[^\s]*modal_id=\d+/i,
   // 分享页（老版本分享出来的）
   /https?:\/\/(?:www\.)?iesdouyin\.com\/share\/video\/\d+/i,
+  // 图文分享页（note）
+  /https?:\/\/(?:www\.)?iesdouyin\.com\/share\/note\/\d+/i,
   // 音乐/合集页也常带 modal_id
   /https?:\/\/(?:www\.)?douyin\.com\/[^\s]*[?&]modal_id=\d+/i
 ];
@@ -44,7 +46,7 @@ export function extractDouyinLinks(text) {
 /** 链接里能不能直接看出 aweme id。 */
 export function awemeIdFromLink(url) {
   const s = String(url ?? '');
-  const m = s.match(/(?:video|note|share\/video)\/(\d{15,20})/) || s.match(/[?&]modal_id=(\d{15,20})/);
+  const m = s.match(/(?:video|note|share\/(?:video|note))\/(\d{15,20})/) || s.match(/[?&]modal_id=(\d{15,20})/);
   return m ? m[1] : '';
 }
 
@@ -54,14 +56,17 @@ export function awemeIdFromLink(url) {
  */
 export function formatDouyinCard(meta = {}, url = '') {
   if (!meta?.ok) return '';
-  const lines = ['【抖音】'];
-  const title = String(meta.title || meta.desc || '').trim();
+  const images = Array.isArray(meta.images) ? meta.images : [];
+  const isNote = meta.isNote === true || images.length > 0 || Number(meta.awemeType) === 2;
+  const lines = [isNote ? '【抖音图文】' : '【抖音】'];
+  const title = String(isNote ? (meta.desc || meta.title || '') : (meta.title || meta.desc || '')).trim();
   if (title) lines.push(title.slice(0, 60));
   const who = String(meta.author || '').trim();
   if (who) lines.push(`@${who}${meta.authorId ? `（${meta.authorId}）` : ''}`);
   const facts = [];
   const secs = Math.round(Number(meta.durationSec) || 0);
-  if (secs >= 1) facts.push(`${secs} 秒`);
+  if (isNote) facts.push(`图文 ${images.length} 张`);
+  else if (secs >= 1) facts.push(`${secs} 秒`);
   const st = meta.stats || meta.statistics || null;
   if (st) {
     for (const [k, label] of [['digg_count', '赞'], ['comment_count', '评'], ['share_count', '转'], ['collect_count', '藏']]) {
@@ -72,6 +77,7 @@ export function formatDouyinCard(meta = {}, url = '') {
   if (facts.length) lines.push(facts.join(' · '));
   const id = awemeIdFromLink(url) || meta.awemeId || '';
   if (id) lines.push(`id ${id}`);
+  if (isNote && images.length > 0) lines.push('（群友要图时桥接后台会发原图，不用贴长链接）');
   return lines.join('\n');
 }
 

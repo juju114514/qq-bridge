@@ -61,6 +61,24 @@ check('卡片文本带作者/时长/互动/id', () => {
   assert.ok(card.includes('7700660682928967397'));
 });
 
+check('图文分享页 /share/note 也能取到 id', () => {
+  const links = extractDouyinLinks('https://www.iesdouyin.com/share/note/7717993942196689401/?region=CN');
+  assert.equal(links.length, 1);
+  assert.equal(awemeIdFromLink(links[0]), '7717993942196689401');
+});
+
+check('图文卡片：标出图片张数，不把音乐时长当视频时长', () => {
+  const card = formatDouyinCard({
+    ok: true, author: '柔情吐司', desc: '不满足对方就无法出去的房间', isNote: true,
+    images: ['https://p1/a.webp', 'https://p1/b.webp'], durationSec: 0.021
+  }, 'https://www.douyin.com/note/7717993942196689401');
+  assert.ok(card.includes('【抖音图文】'));
+  assert.ok(card.includes('图文 2 张'));
+  assert.ok(card.includes('@柔情吐司'));
+  assert.ok(card.includes('7717993942196689401'));
+  assert.ok(!card.includes('秒'));
+});
+
 check('解析失败时卡片为空（安静降级）', () => {
   assert.equal(formatDouyinCard({ ok: false, error: 'x' }), '');
 });

@@ -34,13 +34,23 @@ export function douyinMetaCooldownLeft(key, now = Date.now(), cooldownMs = DEFAU
 /** 把元数据拼成给模型看的一小段文本。 */
 export function formatDouyinMeta(meta = {}) {
   if (!meta?.ok) return '';
-  const lines = ['【抖音视频信息】'];
+  const images = Array.isArray(meta.images) ? meta.images : [];
+  const isNote = meta.isNote === true || images.length > 0 || Number(meta.awemeType) === 2;
+  const lines = [isNote ? '【抖音图文信息】' : '【抖音视频信息】'];
   if (meta.author) lines.push(`作者：${meta.author}${meta.authorId ? `（@${meta.authorId}）` : ''}`);
   if (meta.title) lines.push(`标题：${meta.title}`);
   if (meta.desc) lines.push(`文案：${meta.desc}`);
-  if (meta.durationSec) lines.push(`时长：${Math.round(meta.durationSec)} 秒`);
-  if (meta.awemeId) lines.push(`视频 ID：${meta.awemeId}`);
-  if (meta.coverUrl) lines.push(`封面：${meta.coverUrl}`);
+  if (isNote) {
+    lines.push(`图片：${images.length} 张`);
+  } else if (meta.durationSec) {
+    lines.push(`时长：${Math.round(meta.durationSec)} 秒`);
+  }
+  if (meta.awemeId) lines.push(`${isNote ? '图文' : '视频'} ID：${meta.awemeId}`);
+  if (isNote) {
+    lines.push('（这是图文不是视频；群友要图时由桥接后台发原图，不要把签名长链接贴进群里）');
+  } else if (meta.coverUrl) {
+    lines.push(`封面：${meta.coverUrl}`);
+  }
   return lines.join('\n');
 }
 
@@ -75,6 +85,7 @@ export async function resolveDouyinMeta(rawUrl, opts = {}) {
   try {
     let awemeId = extractAwemeId(url);
     let target = url;
+    let isNote = /\/note\//i.test(url);
     if (!awemeId) {
       const res = await doFetch(target, {
         headers: { 'user-agent': UA_IPHONE, cookie, 'accept-language': 'zh-CN,zh;q=0.9' },
@@ -85,8 +96,11 @@ export async function resolveDouyinMeta(rawUrl, opts = {}) {
       awemeId = extractAwemeId(target);
       if (!awemeId) return { ok: false, code: 'not-video', error: '这个抖音链接不是视频（可能是主页/直播/图文）' };
     }
+    if (/\/note\//i.test(target)) isNote = true;
 
-    const shareUrl = `https://${SHARE_HOST}/share/video/${awemeId}/?region=CN`;
+    // 图文（aweme_type=2）与视频共用同一个分享页模板；图文走 /share/note/ 更贴合上游。
+    const shareKind = isNote ? 'note' : 'video';
+    const shareUrl = `https://${SHARE_HOST}/share/${shareKind}/${awemeId}/?region=CN`;
     const res = await doFetch(shareUrl, {
       headers: {
         'user-agent': UA_IPHONE, cookie,
@@ -106,6 +120,7 @@ export async function resolveDouyinMeta(rawUrl, opts = {}) {
         ? { ok: false, code: 'cookie-invalid', error: '分享页要求验证/登录 → cookie 已失效，重新导出一次' }
         : { ok: false, code: 'no-meta', error: '分享页里没有元数据（视频可能已删除/仅粉丝可见）' };
     }
+    const note = !!parsed.isNote || isNote;
     return {
       ok: true,
       awemeId,
@@ -113,8 +128,11 @@ export async function resolveDouyinMeta(rawUrl, opts = {}) {
       authorId: parsed.authorId,
       title: parsed.title,
       desc: parsed.desc,
-      durationSec: parsed.durationMs > 0 ? parsed.durationMs / 1000 : 0,
-      coverUrl: parsed.coverUrl
+      durationSec: note || !(parsed.durationMs > 0) ? 0 : parsed.durationMs / 1000,
+      coverUrl: parsed.coverUrl,
+      images: parsed.images,
+      awemeType: parsed.awemeType,
+      isNote: note
     };
   } catch (error) {
     const message = String(error?.message ?? error);

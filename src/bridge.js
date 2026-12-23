@@ -100,6 +100,7 @@ import { cookieHealth, describeRemaining } from './douyin-resolve.js';
 import { resolveDouyinMeta, formatDouyinMeta } from './douyin-meta.js';
 import { extractDouyinLinks, formatDouyinCard, createDouyinLinkDeduper, awemeIdFromLink } from './douyin-link.js';
 import { createDouyinPendingStore, matchDownloadRequest, buildDownloadHint } from './douyin-pending.js';
+import { handleDouyinNoteImageRequest } from './douyin-note-images.js';
 import { createLearnerFrameHandler } from './mux-learner.js';
 import { createMuxToolTracker } from './mux-tools.js';
 import { createDecisionTrace } from './decision-trace.js';
@@ -9222,7 +9223,7 @@ function selfCheckSnapshot() {
           if (meta.ok) {
             const extra = formatDouyinCard(meta, link) || formatDouyinMeta(meta);
             if (extra) textContent = `${textContent}\n\n${extra}`;
-            if (meta.ok) douyinPending.remember(key, { url: link, id, title: meta.title || meta.desc || '' });
+            if (meta.ok) douyinPending.remember(key, { url: link, id: meta.awemeId || id, title: meta.title || meta.desc || '', images: meta.images || [], isNote: !!meta.isNote });;
             log(`[douyin] 已自动附元数据（${key}）：${meta.author || '?'} / ${String(meta.title || meta.desc || '').slice(0, 30)}`);
           } else if (meta.code !== 'cooldown') {
             log(`[douyin] 元数据获取失败（${key}）：${meta.error}`);
@@ -9273,6 +9274,10 @@ function selfCheckSnapshot() {
         }
       }
     }
+
+    // 群友明说要图文图片：把上一条抖音图文链接的图片发到群里（细节见 src/douyin-note-images.js）
+    const noteImageHint = handleDouyinNoteImageRequest({ plainContent, key, pendingStore: douyinPending, cfg, bot, withTimeout, log, appendActivity });
+    if (noteImageHint) textContent = `${textContent}\n\n${noteImageHint}`;
 
     // 控制类话语：仅管理员（ownerQQ）可下达；群友触发直接拦截
     if (!isOwner && /进入角色扮演|退出角色扮演|切换角色|设置角色|改角色|换角色|关闭角色扮演|开启角色扮演/.test(plainContent)) {

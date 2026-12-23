@@ -1,4 +1,5 @@
 import { CONV_KEY_RE, convId } from '../conv-key.js';
+import { fitsMessageLimit } from '../message-length.js';
 /**
  * 统一发送端点：POST /api/send/{group,private,reply}（MCP 发送工具走这里）。
  *
@@ -100,7 +101,7 @@ export function createSendHandler(deps) {
 
     const sendCfg = cfg.socialV2?.send ?? {};
     const maxChars = Math.max(1, Number(sendCfg.maxMessageChars) || 500);
-    if (message.length > maxChars) { sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字` }, 400); return true; }
+    if (!fitsMessageLimit(message, maxChars)) { sendJson({ ok: false, error: `单条消息不能超过 ${maxChars} 字（URL 不计）` }, 400); return true; }
     if (SENSITIVE_RE.test(message)) { sendJson({ ok: false, error: '消息含敏感信息，已阻止发送' }, 403); return true; }
 
     // st/now 必须在 try 之外：catch 要用它们回滚预占的发送额度。

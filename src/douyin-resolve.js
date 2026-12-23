@@ -13,6 +13,7 @@
 // 依赖：只需要一份 cookies.txt（浏览器扩展导出），**不需要**任何模型/账号密码。
 
 import fs from 'node:fs';
+import { sliceBracketedArray, parseShareItem, imagesFromItem } from './douyin-share-html.js';
 
 const SHARE_HOST = 'www.iesdouyin.com';
 const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
@@ -155,32 +156,54 @@ export function stripWatermark(playUrl) {
   return url.includes('/playwm/') ? url.replace('/playwm/', '/play/') : url;
 }
 
-/** 从分享页 HTML 里抠出 play_addr.url_list（页面里是 `\u002F` 转义过的 JSON）。纯函数。 */
+/** 从分享页 HTML 里抠出 play_addr.url_list、图文 images 与 aweme_type。纯函数。 */
 export function parseSharePage(html) {
   const body = String(html ?? '').replace(/\\u002F/g, '/').replace(/\\\//g, '/');
-  const block = /"play_addr"\s*:\s*\{[^}]*"url_list"\s*:\s*\[([^\]]+)\]/.exec(body);
-  const urls = block
-    ? [...block[1].matchAll(/"(https?:[^"]+)"/g)].map((m) => m[1])
-    : [];
+  const item = parseShareItem(body);
   const pick = (re) => {
     const m = re.exec(body);
     return m ? String(m[1]).replace(/\\n/g, ' ').replace(/\\"/g, '"').trim() : '';
   };
-  const desc = pick(/"desc"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const firstUrl = (list) => (Array.isArray(list) ? String(list.find((u) => /^https?:/i.test(String(u ?? ''))) ?? '').trim() : '');
+  const itemUrls = item ? (item.video?.play_addr?.url_list ?? []).filter((u) => /^https?:/i.test(String(u ?? ''))) : [];
+  const block = /"play_addr"\s*:\s*\{[^}]*"url_list"\s*:\s*\[([^\]]+)\]/.exec(body);
+  const urls = itemUrls.length
+    ? itemUrls.map(String)
+    : (block ? [...block[1].matchAll(/"(https?:[^"]+)"/g)].map((m) => m[1]) : []);
+  // 优先用 item_list[0]（主帖）；拿不到才退回全文正则，避免被推荐流里的同名字段带偏。
+  const desc = (typeof item?.desc === 'string' && item.desc.trim()) || pick(/"desc"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const durRaw = Number(item?.video?.duration ?? item?.duration ?? 0);
   const durMatch = /"duration"\s*:\s*(\d{2,7})/.exec(body);
-  // 作者/标题/封面：分享页里都有，取出来能给"只看文案"的轻量路径用（不必下载视频）
-  const author = pick(/"nickname"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-  const authorId = pick(/"unique_id"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-  const title = pick(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const durationMs = durRaw > 0 ? durRaw : (durMatch ? Number(durMatch[1]) : 0);
+  const author = (typeof item?.author?.nickname === 'string' && item.author.nickname.trim()) || pick(/"nickname"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const authorId = (typeof item?.author?.unique_id === 'string' && item.author.unique_id.trim()) || pick(/"unique_id"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const awemeType = Number(item?.aweme_type) || Number(/"aweme_type"\s*:\s*(\d+)/.exec(body)?.[1]) || 0;
+  // 图文页的「title」字段常常是配乐名（如「@xx创作的原声」），不是作品标题；没有真 title 就别拿它冒充。
+  const title = (typeof item?.title === 'string' && item.title.trim()) || (awemeType === 2 ? '' : pick(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/));
+  const itemCover = firstUrl(item?.video?.cover?.url_list);
   const coverMatch = /"cover"\s*:\s*\{[^}]*"url_list"\s*:\s*\[\s*"(https?:[^"]+)"/.exec(body);
+  let images = imagesFromItem(item);
+  // 老结构/结构变化：没有 item_list 时才用「第一个非空 images 数组」兜底。
+  if (!item && !images.length) {
+    const im = /"images"\s*:\s*\[/.exec(body);
+    if (im) {
+      const arr = sliceBracketedArray(body, body.indexOf('[', im.index));
+      images = [...arr.matchAll(/"url_list"\s*:\s*\[([^\]]*)\]/g)]
+        .map((m) => (/"(https?:[^"]+)"/.exec(m[1]) || [])[1] || '')
+        .filter(Boolean);
+    }
+  }
   return {
     urls,
     desc,
     author,
     authorId,
     title,
-    coverUrl: coverMatch ? coverMatch[1] : '',
-    durationMs: durMatch ? Number(durMatch[1]) : 0
+    coverUrl: itemCover || (coverMatch ? coverMatch[1] : ''),
+    durationMs,
+    awemeType,
+    images,
+    isNote: images.length > 0 || awemeType === 2
   };
 }
 
@@ -229,6 +252,9 @@ export async function resolveDouyinPlayUrl(rawUrl, opts = {}) {
     }
     const html = await res.text();
     const parsed = parseSharePage(html);
+    if (parsed.isNote) {
+      return { ok: false, code: 'is-note', error: `${agingHint}这是图文帖子（${parsed.images.length} 张图片），没有视频可下载；图片走图文通道` };
+    }
     if (!parsed.urls.length) {
       // 这两种情况最常见：cookie 失效（页面变成验证/登录页）或视频被删
       const looksLogin = /验证|登录|verify|login|captcha/i.test(html);

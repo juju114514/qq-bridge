@@ -502,5 +502,5 @@
 
 | 方法 | 路径 | 行号 |
 |---|---|---|
-| ANY | `/api/tokens/summary` | L4526 |
-| ANY | `/api/tokens/` | L4526 |
+| ANY | `/api/tokens/summary` | L4527 |
+| ANY | `/api/tokens/` | L4527 |
