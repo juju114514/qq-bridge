@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "./index.js",
-  "description": "qq-bridge 的 DSH 插件形态（薄插件 + 复用 src/core 与 sidecar）",
+  "description": "把 QQ 接进 DSH 的通道薄插件（默认关闭）：OneBot v11 双向通路、qqb_* 工具、通道互斥；记忆/控制台由 sidecar 提供",
   "engines": {
     "node": ">=22.13"
   },

@@ -1,8 +1,9 @@
 # 插件模式（PLUGIN-MODE）使用说明
 
-> 已收录到 DSH 插件市场（awesome-dsh-plugin PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已合并）。
-> 形态：把 QQ 通道装进 DSH（`plugin add`），消息通路跟宿主同生命周期；
-> 记忆 / 记账 / 控制台 / 定时器留在常驻的 sidecar（`bridge.js`）。
+> 已列入 awesome-dsh-plugin 清单（PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已合并，条目 `juju114514/qq-bridge#plugin`）；DSH **Plugins → Discover** 用的 `dsh-plugin-catalog` 索引会在其下次发布后出现本条目。
+> 形态：从仓库 `plugin/` 子目录安装的**通道薄插件**，默认关闭（配置里 `enabled: true` 才启用）——OneBot v11 双向通路（群/私聊各成一个会话）+ 进程内 `qqb_*` 工具（发消息、引用回复、读最近/未读、等新消息）+ 同一份 state 的通道互斥。
+> 需自备 SnowLuma / NapCat 等 OneBot v11 网关；群聊只响应 `allowGroups` 里列出的群（留空 = 一个都不响应），私聊对任何能给该账号发消息的人都会响应。
+> 记忆 / 记账 / 控制台 / 定时器留在常驻的 sidecar（`bridge.js`）——群记忆交接、人物印象、控制台与守护进程视图属于同仓库另行运行的 bridge，不是插件自带；本仓库基于 Derpyu520/qq-bridge，不要与上游 bridge 在同一 QQ 账号上同时运行。
 >
 > 设计依据：[docs/design/plugin-mode-2026-10-31.md](../design/plugin-mode-2026-10-31.md)；
 > 真机踩过的坑：[docs/design/dsh-plugin-api-notes.md](../design/dsh-plugin-api-notes.md)。

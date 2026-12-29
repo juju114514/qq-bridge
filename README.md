@@ -12,8 +12,12 @@
 > **双击就能用**：根目录 `排错程序.exe`（GUI，按钮式：体检/日志/自检/检查更新/网关扫码/启动网关…）。
   > **状态一眼可见**：控制台顶栏三颗灯（DSH / 网关 / 官方通道），坏了红、重连中灰、正常绿；
   > 网关支持一键启停；音乐账号（网易云 / QQ 音乐）扫码登录后点歌直接拿 VIP 高音质。
-> **插件形态已收录到 DSH 插件市场**（PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已合并），
-> 可直接 `dsh plugin --profile web add github:juju114514/qq-bridge#path:/plugin` 安装，见 [plugin/](plugin/)。
+> **插件形态已列入 awesome-dsh-plugin 清单**（PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已于 2026-12-30 合并，条目 `juju114514/qq-bridge#plugin`）：
+> 从本仓库 `plugin/` 子目录安装的**通道薄插件**，默认关闭（配置里 `enabled: true` 才启用）——OneBot v11 双向通路（群/私聊各成一个会话）、进程内 `qqb_*` 工具（发消息、引用回复、读最近/未读、等新消息）、同一份 state 只允许一个通道收消息（通道互斥）。
+> 需自备 SnowLuma / NapCat 等 OneBot v11 网关；群聊只响应 `allowGroups` 里列出的群（留空 = 一个都不响应），私聊对任何能给该账号发消息的人都会响应。
+> 群记忆交接、人物印象、控制台与守护进程视图属于同仓库里另行运行的 bridge（sidecar），不是插件自带；本仓库基于 Derpyu520/qq-bridge，不要与上游 bridge 在同一 QQ 账号上同时运行。
+> 安装：`dsh plugin --profile web add github:juju114514/qq-bridge#path:/plugin`，见 [docs/guides/PLUGIN-MODE.md](docs/guides/PLUGIN-MODE.md)。
+> DSH 的 **Plugins → Discover** 读取 `dsh-plugin-catalog` 索引（`https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`）；该目录包在清单合并前发布，刷新后才会在 Discover 里搜到本条目。
 
 
 > **这是个人增强分支（fork）**：在上游 `qq-bridge` 基础上加了攻略模板、点歌/唱歌/说话、斗图、
