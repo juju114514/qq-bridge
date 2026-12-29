@@ -1,6 +1,7 @@
-# 提交到 awesome-dsh-plugin（收录草稿）
+# 提交到 awesome-dsh-plugin（已收录，PR #10986 已合并）
 
 > 目标清单：<https://github.com/awesome-dsh-plugin/awesome-dsh-plugin>（CC0，7000+ 条目）
+> 状态：PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已于 2026-12-30 合并进 main。
 > 我们的条目文件（放到 data/plugins/juju114514__qq-bridge--plugin.yml）：
 
 ``yaml
@@ -12,7 +13,7 @@ description:
   en: "QQ channel for DSH as a thin plugin installed from the repo's plugin/ subdirectory (off until enabled is set to true in its config): a bidirectional OneBot v11 link (one session per group/private chat), in-process qqb_* tools (send, quoted reply, recent/unread reads, wait-for-message) and a channel mutex so only one channel receives messages per state directory. Needs a OneBot v11 gateway such as SnowLuma or NapCat; group chats are answered only for groups listed in allowGroups (empty = none), while private chats are answered for anyone who can message the account. Handoff memory, people notes, the console and the supervisor view belong to the separate bridge (sidecar) in the same repository and are not part of the plugin. A fork of Derpyu520/qq-bridge: do not run it together with the upstream bridge on the same QQ account."
 ``
 
-> 2026-12-30 更新：PR #10986 复验后按现状写实（薄插件、`qqb_*`、私聊默认放开、记忆/控制台属于 sidecar），文件名/name 已修正，CI 通过。
+> 2026-12-30 更新：PR #10986 已合并（UTC 2026-12-29T19:49Z）；复验后按现状写实（薄插件、`qqb_*`、私聊默认放开、记忆/控制台属于 sidecar），文件名/name 已修正，CI 通过。
 
 ## 门槛核对（逐条）
 
@@ -48,4 +49,4 @@ dsh plugin --profile web add github:<owner>/<repo>#path:/<subdir>
 ## 影响
 
 - 别人的「Discover → Index sources」里能直接搜到并一键安装
-- 我们的 docs/guides/PLUGIN-MODE.md 里也可以写「已收录」
+- 我们的 docs/guides/PLUGIN-MODE.md 里可以写「已收录」（PR #10986 已合并）

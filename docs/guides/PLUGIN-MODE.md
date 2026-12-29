@@ -1,5 +1,6 @@
 # 插件模式（PLUGIN-MODE）使用说明
 
+> 已收录到 DSH 插件市场（awesome-dsh-plugin PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已合并）。
 > 形态：把 QQ 通道装进 DSH（`plugin add`），消息通路跟宿主同生命周期；
 > 记忆 / 记账 / 控制台 / 定时器留在常驻的 sidecar（`bridge.js`）。
 >

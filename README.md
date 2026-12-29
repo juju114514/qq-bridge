@@ -12,8 +12,8 @@
 > **双击就能用**：根目录 `排错程序.exe`（GUI，按钮式：体检/日志/自检/检查更新/网关扫码/启动网关…）。
   > **状态一眼可见**：控制台顶栏三颗灯（DSH / 网关 / 官方通道），坏了红、重连中灰、正常绿；
   > 网关支持一键启停；音乐账号（网易云 / QQ 音乐）扫码登录后点歌直接拿 VIP 高音质。
-> **插件形态已提交 DSH 插件市场**（PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986)），
-> 收录后可直接 `dsh plugin add github:juju114514/qq-bridge#path:/plugin` 安装，见 [plugin/](plugin/)。
+> **插件形态已收录到 DSH 插件市场**（PR [#10986](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/10986) 已合并），
+> 可直接 `dsh plugin --profile web add github:juju114514/qq-bridge#path:/plugin` 安装，见 [plugin/](plugin/)。
 
 
 > **这是个人增强分支（fork）**：在上游 `qq-bridge` 基础上加了攻略模板、点歌/唱歌/说话、斗图、
@@ -148,16 +148,18 @@ node src/bridge.js   # 然后 /role 里切到 silent，或控制台点「暂停�
 
 ## 这个分支和上游、以及别的分叉有什么不一样
 
-上游是 **[Derpyu520/qq-bridge](https://github.com/Derpyu520/qq-bridge)（★3.2k，最后更新 2026-10-22）**，
-本仓库是它的个人增强分支之一。生态里还有不少兄弟分支，各自的取舍不同：
+上游是 **[Derpyu520/qq-bridge](https://github.com/Derpyu520/qq-bridge)（已于 2026-11-18 归档，最终版本 v0.2.2-final，★3.7k）**，
+本仓库是它的个人增强分支之一。生态里还有不少兄弟分支，各自的取舍不同（数据截至 2026-12-30，star 数会变）：
 
 | 分支 | 它擅长什么 | 适合谁 |
 | --- | --- | --- |
-| [Derpyu520/qq-bridge](https://github.com/Derpyu520/qq-bridge)（上游） | 基线实现，★3.2k | 想要"原汁原味 + 最多 eyeball" |
-| [h-D-ACE/dsh-qq](https://github.com/h-D-ACE/dsh-qq)（★80） | TOTP 三级权限、控制中心、定时任务、跨平台 | 要给一群人用 |
-| [adj18311/qq-bridge-plus](https://github.com/adj18311/qq-bridge-plus)（★29） | 贴吧集成、B 站视频教程 | Windows + 想玩贴吧 |
-| [Lu-mi-nous/whale-talk](https://github.com/Lu-mi-nous/whale-talk) | bridge.js 拆得干净（约 6.9k 行）、测试多 | 想读架构 |
+| [Derpyu520/qq-bridge](https://github.com/Derpyu520/qq-bridge)（上游，已归档） | 基线实现，v0.2.2-final，★3.7k | 想参考原版，或自己再分叉 |
+| [h-D-ACE/dsh-qq](https://github.com/h-D-ACE/dsh-qq)（★105） | TOTP 三级权限、控制中心、定时任务、跨平台 | 要给一群人用 |
+| [adj18311/qq-bridge-plus](https://github.com/adj18311/qq-bridge-plus)（★62） | SuperMemory、会话接管/故障恢复、贴吧、QQ 空间、小黑盒等；B 站视频教程 | Windows + 想玩模块化扩展 |
+| [Lu-mi-nous/whale-talk](https://github.com/Lu-mi-nous/whale-talk)（★6） | bridge.js 拆得干净（约 4.5k 行）、227 个测试文件 | 想读架构 |
 | **本分支（juju114514/qq-bridge）** | **QQ 官方通道（合规、不封号）+ Docker + 死信队列 + 外部触发 API** | 想长期跑、又怕封号 |
+
+> 上游已归档，不再接收新安装支持、兼容性适配或安全更新；本仓库独立维护（见文首维护模式说明）。
 
 ### 我们独有或明显更完整的几件事
 
@@ -173,7 +175,7 @@ node src/bridge.js   # 然后 /role 里切到 silent，或控制台点「暂停�
 
 ### 我们**不**擅长的（诚实说明）
 
-- **star 与用户量**：本分支 ★0，没有经过大量真实用户验证。上游和 h-D-ACE 更成熟。
+- **star 与用户量**：本分支 ★1，没有经过大量真实用户验证。上游和 h-D-ACE 更成熟。
 - **多用户权限体系**：没有 TOTP / 多管理员分级，我们是"单人自用"取向。
 - **官方通道的多媒体是"部分实现"**：图片与表情包**已实现并真机验证**（上传 → `msg_type=7`）；
   **语音未实现**（官方要 silk 编码，需要额外转码链路）。
