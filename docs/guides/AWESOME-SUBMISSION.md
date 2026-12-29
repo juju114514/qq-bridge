@@ -1,16 +1,18 @@
 # 提交到 awesome-dsh-plugin（收录草稿）
 
 > 目标清单：<https://github.com/awesome-dsh-plugin/awesome-dsh-plugin>（CC0，7000+ 条目）
-> 我们的条目文件（放到 data/plugins/juju114514__qq-bridge.yml）：
+> 我们的条目文件（放到 data/plugins/juju114514__qq-bridge--plugin.yml）：
 
 ``yaml
 url: https://github.com/juju114514/qq-bridge/tree/main/plugin
-name: juju114514/qq-bridge-plugin
+name: juju114514/qq-bridge#plugin
 category: notify
 description:
-  zh: '把 QQ 接进 DSH 的插件形态：OneBot v11 双向通道（群/私聊各一会话）、进程内 qq_* 工具（发消息、引用回复、读最近/未读、等新消息）、群记忆交接（§〇 交接 ≤4KB）、与常驻 sidecar 的 4 个契约端点；带通道互斥，同一份 state 只允许一个通道收消息。'
-  en: 'QQ channel for DSH as a self-contained plugin: OneBot v11 bidirectional link (one session per group/private chat), in-process qq_* tools (send, quoted reply, recent/unread reads, wait-for-message), per-chat handoff memory (≤4KB), a 4-endpoint sidecar contract, and a channel mutex so only one channel receives messages per state directory.'
+  zh: "把 QQ 接进 DSH 的通道薄插件（从仓库 plugin/ 子目录安装，默认关闭，需在配置里把 enabled 设为 true）：OneBot v11 双向通路（群/私聊各成一个会话）、进程内 qqb_* 工具（发消息、引用回复、读最近/未读、等新消息），同一份 state 只允许一个通道收消息（通道互斥）。需自备 SnowLuma 或 NapCat 等 OneBot v11 网关；群聊只响应 allowGroups 里列出的群（留空则一个都不响应），私聊则对任何能给该账号发消息的人都会响应；群记忆交接、人物印象、控制台与守护进程视图属于同仓库里另行运行的 bridge（sidecar），不是本插件自带。基于 Derpyu520/qq-bridge 的分支，不要与上游 bridge 在同一 QQ 账号上同时运行。"
+  en: "QQ channel for DSH as a thin plugin installed from the repo's plugin/ subdirectory (off until enabled is set to true in its config): a bidirectional OneBot v11 link (one session per group/private chat), in-process qqb_* tools (send, quoted reply, recent/unread reads, wait-for-message) and a channel mutex so only one channel receives messages per state directory. Needs a OneBot v11 gateway such as SnowLuma or NapCat; group chats are answered only for groups listed in allowGroups (empty = none), while private chats are answered for anyone who can message the account. Handoff memory, people notes, the console and the supervisor view belong to the separate bridge (sidecar) in the same repository and are not part of the plugin. A fork of Derpyu520/qq-bridge: do not run it together with the upstream bridge on the same QQ account."
 ``
+
+> 2026-12-30 更新：PR #10986 复验后按现状写实（薄插件、`qqb_*`、私聊默认放开、记忆/控制台属于 sidecar），文件名/name 已修正，CI 通过。
 
 ## 门槛核对（逐条）
 
@@ -39,7 +41,7 @@ dsh plugin --profile web add github:<owner>/<repo>#path:/<subdir>
 ## 怎么提交
 
 1. Fork 清单仓库
-2. 新建 data/plugins/juju114514__qq-bridge.yml，内容用上面那段
+2. 新建 data/plugins/juju114514__qq-bridge--plugin.yml，内容用上面那段（文件名必须按 URL 子目录带 `--plugin`，`name` 用 `owner/repo#子目录`）
 3. 开 PR，标题例如 Add juju114514/qq-bridge (QQ channel for DSH)
 4. CI 会跑 check-submission.mjs：核对 dsh.bundle、仓库年龄、是否 DSH 本身
 
