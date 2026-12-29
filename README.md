@@ -16,8 +16,9 @@
 > 从本仓库 `plugin/` 子目录安装的**通道薄插件**，默认关闭（配置里 `enabled: true` 才启用）——OneBot v11 双向通路（群/私聊各成一个会话）、进程内 `qqb_*` 工具（发消息、引用回复、读最近/未读、等新消息）、同一份 state 只允许一个通道收消息（通道互斥）。
 > 需自备 SnowLuma / NapCat 等 OneBot v11 网关；群聊只响应 `allowGroups` 里列出的群（留空 = 一个都不响应），私聊对任何能给该账号发消息的人都会响应。
 > 群记忆交接、人物印象、控制台与守护进程视图属于同仓库里另行运行的 bridge（sidecar），不是插件自带；本仓库基于 Derpyu520/qq-bridge，不要与上游 bridge 在同一 QQ 账号上同时运行。
-> 安装：`dsh plugin --profile web add github:juju114514/qq-bridge#path:/plugin`，见 [docs/guides/PLUGIN-MODE.md](docs/guides/PLUGIN-MODE.md)。
-> DSH 的 **Plugins → Discover** 读取 `dsh-plugin-catalog` 索引（`https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`）；该目录包在清单合并前发布，刷新后才会在 Discover 里搜到本条目。
+> **从插件市场安装（DSH 0.2.1+）**：Plugins → Experimental plugins 旁 More 打开 **Custom plugin markets** → Plugins → **Discover** → Index sources 添加 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json` → 搜 `juju114514/qq-bridge#plugin` 点 Install → 插件配置里把 `enabled` 设为 `true` 并填网关与 `allowGroups`（步骤见 [docs/guides/PLUGIN-MODE.md](docs/guides/PLUGIN-MODE.md)）。
+> 命令行安装：`dsh plugin --profile <profile> add github:juju114514/qq-bridge#path:/plugin`（Windows 桌面版 profile 通常是 `desktop`）。
+> 目录包在清单合并前发布，刷新后才能在 Discover 搜到本条目；在此之前用命令行安装得到的是同一份代码。
 
 
 > **这是个人增强分支（fork）**：在上游 `qq-bridge` 基础上加了攻略模板、点歌/唱歌/说话、斗图、

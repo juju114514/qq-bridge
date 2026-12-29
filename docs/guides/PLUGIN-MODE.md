@@ -72,7 +72,23 @@ Windows 上也可以直接双击仓库根的两个 bat：
 - 切到 A：先**重启 DSH**（插件释放通道）→ 再重启 bridge
 - 切到 B：先**重启 bridge**（让出通道）→ 再重启 DSH
 
-## 二、安装（三种方式，任选）
+## 二、安装（四种方式，任选）
+
+### 方式 D：插件市场（Discover，DSH 0.2.1+）
+
+> 本仓库条目：`juju114514/qq-bridge#plugin`（分类 `notify`）。需要 DSH 0.2.1+ 与实验性的 Custom plugin markets bundle。
+
+1. DSH Web 侧栏打开 **Plugins**。如果列表里没有 **Discover** 标签：在 **Experimental plugins** 旁点 **More** → 打开 **Custom plugin markets**（开一次即可，之后它也会出现在主列表）。
+2. 进 **Discover** → **Index sources** → 添加市场索引：
+   `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`
+3. 在 Discover 里搜 `juju114514/qq-bridge#plugin`（或 `qq-bridge`），点 **Install**。市场会按条目的 URL 生成安装参数，等价于命令行：
+   ```
+   dsh plugin --profile <profile> add github:juju114514/qq-bridge#path:/plugin
+   ```
+4. 装好后打开插件配置：把 `enabled` 设为 `true`（默认 false，装上不等于连 QQ），按下面「三、配置」填 `onebotUrl` / `accessToken` / `stateDir` / `allowGroups`；`sidecarUrl` 指向常驻 bridge 的控制台（默认 `http://127.0.0.1:3100`）。
+5. 重启/重载 DSH，确认 `plugin.log` 出现「已对 agent 应用工具白名单」与「agent 已建：preset=qq-chat-v2」两行（见上面安全边界）。
+
+> ⚠️ 若 Discover 搜不到本条目：`dsh-plugin-catalog` 目录包可能还没刷新（本条目 2026-12-30 才合并进清单，而当时最新目录包发布于合并之前）。此时用下面的方式 A/B 安装，拿到的是同一份代码；待目录包刷新后再从 Discover 安装即可。
 
 ### 方式 A：本地路径（最稳，推荐）
 
